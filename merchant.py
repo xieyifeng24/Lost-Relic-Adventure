@@ -1,43 +1,53 @@
 from utils import type_print
 
 GOODS = [
-    ("food", "Food", 5, "Restores 10 HP when eaten."),
-    ("painkiller", "Painkiller", 12, "Restores 30 HP but costs 2 SAN."),
-    ("wine", "Wine", 5, "Restores 5 SAN but costs 3 HP."),
-    ("cigarettes", "Cigarettes", 12, "Restore 15 SAN but cost 8 HP."),
+    ("food", "Food", 5, "Restores 15 HP when eaten."),
+    ("painkiller", "Painkiller", 12, "Restores 30 HP but costs 8 SAN."),
+    ("wine", "Wine", 5, "Restores 15 SAN but costs 3 HP."),
+    ("cigarettes", "Cigarettes", 12, "Restore 30 SAN but cost 8 HP."),
     ("dagger", "Dagger", 10, "Adds 2 Attack while equipped."),
     ("longsword", "Longsword", 24, "Adds 5 Attack while equipped."),
     ("shield", "Shield", 10, "Adds 2 Defense while equipped."),
     ("armor", "Full Body Armor", 24, "Adds 5 Defense while equipped."),
-    ("cloak", "Cloak of Invisibility", 20, "Blocks the next HP attack. Single use."),
+    ("cloak", "Cloak of Invisibility", 20, "Blocks one HP attack. SAN loss remains."),
 ]
-
 
 def visit_shop(player):
     print()
-    type_print("You reach the far bank. The last plank falls into the river. A shop bell rings.")
-    type_print("A light comes on in a crooked little shop. You step inside.")
-    type_print("Behind the counter, a merchant holds a thermometer against a gold coin.")
-
-    print()
-    type_print('Merchant: "Still warm. My last customer is due tomorrow."')
-    type_print('Merchant: "Bound for the castle? Its chest counts every coin. Take one and it whispers your name."')
-    type_print('He pockets the coin. "One of each on the shelf. Take a look."')
-
+    print("================================")
+    print("     EVENT: A ROADSIDE SHOP")
+    print("================================")
+    type_print("\nAfter crossing the river, you notice a warm light in the distance.")
+    type_print("A small wooden shop stands alone beside the path.")
+    type_print("The smell of burning wood drifts through the open window.")
+    type_print("Curious, you push open the door and step inside.")
+    print("                  ~ ~")
+    print("                 | |")
+    print("          /\\_____|_|")
+    print("         /          \\")
+    print("        /____________\\")
+    print("        |  MERCHANT  |")
+    print("        |   _    __  |")
+    print("        |  |_|  |  | |")
+    print("        |       | o| |")
+    print("        |_______|__|_|")
+    print("      ~~~~~~~~~~~~~~~~~~")
+    type_print('Merchant: "Welcome, traveler. You look like you have come a long way."')
+    type_print("The merchant smiles and gestures toward the goods on his shelves.")
+    type_print('Merchant: "The road ahead is dangerous. You might want to prepare yourself before continuing."')
     sold = set()
     valid_choices = [str(number) for number in range(1, len(GOODS) + 1)]
 
-    while True:
-        print()
-        type_print(f"Your gold: {player.Gold}")
-        print()
-
+    name_width = max(len(item[1]) for item in GOODS)
+    divider = "  " + "-" * (name_width + 3) + "-+----------+-" + "-" * max(len(item[3]) for item in GOODS)
+    while player.is_alive():
+        menu = [f"\nYour gold: {player.Gold}", "",
+                f"  #  {'Item':<{name_width}} | {'Price':>8} | Effect", divider]
         for number, (item_id, name, price, effect) in enumerate(GOODS, 1):
-            status = "Sold out" if item_id in sold else "1 left"
-            type_print(f"  {number}. {name} | {price} gold | {effect} | {status}")
-
-        type_print("  0. Leave the shop")
-        print()
+            cost = "Sold out" if item_id in sold else f"{price} gold"
+            menu.append(f"  {number}. {name:<{name_width}} | {cost:>8} | {effect}")
+        menu.extend([divider, "  0. Leave the shop"])
+        print("\n".join(menu))
         choice = input("Enter an item number: ").strip()
 
         if choice == "0":
@@ -47,21 +57,26 @@ def visit_shop(player):
             return
 
         if choice not in valid_choices:
-            type_print(f"Enter a number from 0 to {len(GOODS)}.")
+            print(f"Enter a number from 0 to {len(GOODS)}.")
             continue
 
         item_id, name, price, _ = GOODS[int(choice) - 1]
         print()
 
         if item_id in sold:
-            type_print('The merchant points at the empty shelf. "Already in your pocket."')
+            type_print('The merchant points at the empty shelf.\n"That was my last one."')
         elif player.Gold < price:
-            type_print(f"Not enough gold. You need {price - player.Gold} more.")
-        elif player.manage_gold(-price):
-            player.inventory.append(item_id)
+            print(f"Not enough gold. You need {price - player.Gold} more.")
+        elif player.buy_item(item_id, price):
             sold.add(item_id)
-            type_print(f"Added {name} to your inventory.")
-            type_print(f"Gold remaining: {player.Gold}.")
+            print(f"Added {name} to your inventory.")
+            print(f"Gold remaining: {player.Gold}.")
+            action = "Equip" if item_id in player.EQUIPMENT_STATS else "Use"
+            answer = input(f"{action} {name} now? (y/n): ").strip().lower()
+            while answer not in ("y", "n", "yes", "no"):
+                answer = input("Please enter y or n: ").strip().lower()
+            if answer in ("y", "yes") and not player.use_item(item_id):
+                print(f"{name} stays in your inventory.")
 
 
 if __name__ == "__main__":
