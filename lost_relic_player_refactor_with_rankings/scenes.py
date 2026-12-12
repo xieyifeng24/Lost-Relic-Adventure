@@ -22,6 +22,16 @@ def select(prompt, options, choose=None):
         print("  That option does not exist. Please try again.")
 
 
+def optional_riddle(title, opening, options, *, answer, explanation, choose=None):
+    print(f"\n[Extra Riddle · {title}]")
+    type_print(opening)
+    choice = select("Choose your answer:", [*options, ("0", "Continue")], choose)
+    if choice == "0":
+        return
+    type_print("That's right." if choice == answer else "That answer doesn't fit.")
+    type_print(explanation)
+
+
 STATUE_HP = 10
 STATUE_SAN = 3
 STATUE_SCORE = 20
@@ -143,6 +153,21 @@ def puzzle_forest(player, choose=None):
         type_print("A TREE symbol is carved beneath the riddle. You remember it.")
 
 
+def puzzle_forest_dew(choose=None):
+    optional_riddle(
+        "Drops Without Rain",
+        "A brass plaque beside the path is wet, although the sky is clear. A tiny castle gate is etched in its corner.\n"
+        '"I turn the tips of leaves into strings of water beads.\n'
+        'I come after a clear night with no rain.\n'
+        'When the sun warms the path, I disappear. What am I?"',
+        [("1", "Dew"), ("2", "Fog"), ("3", "Sap")],
+        answer="1",
+        explanation="Dew forms on cool leaves overnight. You wipe the plaque clean and find a note "
+                    "from the castle's road keeper asking travelers to follow the little gate marks.",
+        choose=choose,
+    )
+
+
 def scene_forest(player, choose=None):
     print("\n" + "=" * 46)
     print("Chapter 1 · The Ancient Forest")
@@ -164,6 +189,7 @@ def scene_forest(player, choose=None):
     if player.is_alive():
         puzzle_forest(player, choose)
     if player.is_alive():
+        puzzle_forest_dew(choose)
         visit_guide(player)
     player.show_game_status()
     return player
@@ -227,6 +253,22 @@ def puzzle_river(player, choose=None):
         type_print("The two stones nearest the blank are marked 8 and 13. Their sum is 21.")
         type_print("A WAVE symbol is carved into the sixth stone. You remember it.")
 
+
+def puzzle_river_eddy(choose=None):
+    optional_riddle(
+        "The Leaf That Came Back",
+        "Just below the numbered stones, a leaf goes around a rock and comes back to the same spot. "
+        "A post beside the water bears a tiny castle gate.\n"
+        '"I take a leaf on a journey that ends where it began.\n'
+        'The river carries on downstream. The leaf is still here. What am I?"',
+        [("1", "A waterfall"), ("2", "An eddy"), ("3", "The main current")],
+        answer="2",
+        explanation="An eddy forms where water curls behind the rock. It carries the leaf in a circle. "
+                    "The gate mark is beside the road keeper's faded warning about the turning water.",
+        choose=choose,
+    )
+
+
 def sub_npc(player, choose=None):
     visit_guide(player)
 
@@ -254,6 +296,7 @@ def scene_river(player, choose=None):
     if player.is_alive():
         puzzle_river(player, choose)
     if player.is_alive():
+        puzzle_river_eddy(choose)
         sub_npc(player, choose)
 
     player.show_game_status()
@@ -298,6 +341,21 @@ def sub_fountain(player, choose=None):
         player.change_san(FOUNTAIN_SAN, "Washing the dust from your face")
     else:
         type_print("You walk around the fountain and go on.")
+
+
+def puzzle_castle_hinge(choose=None):
+    optional_riddle(
+        "The Door's Pin",
+        "Your fingers find a tiny gate scratched into the iron. The mark grows warm, "
+        "and a whisper comes from the door.\n"
+        '"Push the door and my joint turns, though I stay fixed to the wall.\n'
+        'Take out my pin and the door sags. What am I?"',
+        [("1", "A keyhole"), ("2", "A latch"), ("3", "A hinge")],
+        answer="3",
+        explanation="A hinge lets the door swing while the frame stays still. You trace the gate mark "
+                    "on its plate. The same road keeper who marked the path worked on this door.",
+        choose=choose,
+    )
 
 
 def puzzle_iron_door(player, choose=None):
@@ -373,6 +431,7 @@ def sub_basement(player, choose=None):
     ], choose)
 
     if choice == "1":
+        puzzle_castle_hinge(choose)
         if puzzle_iron_door(player, choose):
             sub_boss_room(player, choose)
     else:
