@@ -118,8 +118,12 @@ def sub_berries(player, choose=None):
 
 def puzzle_forest(player, choose=None):
     print("\n[Puzzle · The Whispering Stone]")
-    type_print("Beside the path stands a stone engraved with a riddle.")
-    type_print("I have roots but never walk, and a crown but never rule. What am I?")
+    type_print("A standing stone leans over the path. You brush away the wet leaves to read it.")
+    type_print(
+        '"I drink through buried feet.\n'
+        'I hold a green roof over your head.\n'
+        'In autumn I lay that roof across your path. What am I?"'
+    )
 
     choice = select("Choose your answer:", [
         ("1", "A king"),
@@ -134,7 +138,9 @@ def puzzle_forest(player, choose=None):
         type_print("A hollow whisper echoes through the trees. Your head begins to ache.")
         player.change_san(-FOREST_PUZZLE_SAN, "Incorrect answer to the forest riddle")
 
-    type_print("A TREE symbol is carved beneath the riddle. You remember it.")
+    if player.is_alive():
+        type_print("A tree drinks through its roots and sheds its leaves onto the path.")
+        type_print("A TREE symbol is carved beneath the riddle. You remember it.")
 
 
 def scene_forest(player, choose=None):
@@ -196,9 +202,12 @@ def sub_water(player, choose=None):
 
 def puzzle_river(player, choose=None):
     print("\n[Puzzle · The Numbered Stones]")
-    type_print("Five stones beside the river are marked 2, 3, 5, 8, and 13.")
-    type_print("Each number after the first two is the sum of the previous two.")
-    type_print("A small chest rests beneath the sixth stone, which has no number.")
+    type_print("Following the bank downstream, you pass five stones marked 2, 3, 5, 8, and 13.")
+    type_print("A small chest is wedged beneath a sixth stone. Its number has worn away, but the words below it remain.")
+    type_print(
+        '"The two stones just upstream each lend me their count.\n'
+        'Add their marks and you will know my name. What number am I?"'
+    )
 
     choice = select("What number should be carved on the sixth stone?", [
         ("1", "18"),
@@ -214,7 +223,9 @@ def puzzle_river(player, choose=None):
         type_print("The chest remains locked. The sound of rushing water becomes unbearable.")
         player.change_san(-RIVER_PUZZLE_SAN, "Incorrect answer to the river puzzle")
 
-    type_print("A WAVE symbol is carved into the sixth stone. You remember it.")
+    if player.is_alive():
+        type_print("The two stones nearest the blank are marked 8 and 13. Their sum is 21.")
+        type_print("A WAVE symbol is carved into the sixth stone. You remember it.")
 
 def sub_npc(player, choose=None):
     visit_guide(player)
@@ -293,7 +304,11 @@ def puzzle_iron_door(player, choose=None):
     print("\n[Puzzle · The Three Ancient Symbols]")
     type_print("Three rotating rings lock the iron door.")
     type_print("Their symbols are a TREE, a WAVE, and a FLAME.")
-    type_print('An inscription reads: "Follow the journey that brought you here."')
+    type_print(
+        'The inscription reads: "First, leaves whispered beneath your boots.\n'
+        'Then, white water broke against stone.\n'
+        'Last, light danced on the castle walls. Set the rings in the order you met them."'
+    )
 
     choice = select("Which order will open the door?", [
         ("1", "TREE - WAVE - FLAME"),
@@ -309,6 +324,9 @@ def puzzle_iron_door(player, choose=None):
         player.change_hp(-DOOR_PUZZLE_HP, "Triggering the iron door trap")
         if player.is_alive():
             type_print("The damaged mechanism releases the door, but at a painful cost.")
+
+    if player.is_alive():
+        type_print("The symbols follow your journey from forest to river to the torchlit castle.")
 
     return player.is_alive()
 
