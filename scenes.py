@@ -2,7 +2,7 @@ import random
 
 import randomquzzle
 from player import Player
-from utils import type_print
+from utils import MEDAL_ART, type_print
 from guide import visit_guide
 from merchant import visit_shop
 
@@ -47,7 +47,7 @@ STATUE_SCORE = 20
 STATUE_SKIP_SAN = 14
 
 BLUE_BERRY_HP = 13
-YELLOW_BERRY_SAN = 18
+YELLOW_BERRY_HP = 12
 YELLOW_BERRY_HP_LATER = 16
 PURPLE_BERRY_HP = 16
 PURPLE_BERRY_SAN = 6
@@ -61,7 +61,7 @@ REFRESH_SAN = 10
 SAN_LOSS_FACTOR = 0.75
 FLOW_WATER_SAN = 7
 
-TORCH_TAKE_PC = 75
+TORCH_TAKE_PC = 80
 TORCH_SAN = 6
 TORCH_SCORE = 15
 TORCH_BURN_HP = 22
@@ -82,34 +82,17 @@ RIVER_PUZZLE_SAN = 12
 DOOR_PUZZLE_SCORE = 30
 DOOR_PUZZLE_HP = 21
 
-MEDAL_ART = r"""
-       .-----------.
-     .'  +       +  '.
-    /   .---------.   \
-   |   /     /\    \   |
-   |  |   __/  \__  |  |
-   | +|   \      /  |+ |
-   |  |    /_/\_\   |  |
-   |   \           /   |
-    \   '---------'   /
-     '.  +       +  .'
-       '-----------'
+TORCH_ART = r"""
+       /\
+    /\/  \ /\
+   |   /\ V  |
+    \_______/
+      |===|
+       |/|
+       |/|
+       |_|
 """
 
-TORCH_ART = r"""
-          /\
-      /\ /  \
-     /  V    \ /\
-    |         V  |
-     \          /
-      \________/
-       |======|
-       |//////|
-        |////|
-        |////|
-        |////|
-        |____|
-"""
 
 def sub_statue(player, choose=None):
     print("\n[Sub-scene · The Statue in the Thorns]")
@@ -153,7 +136,7 @@ def sub_berries(player, choose=None):
     elif choice == "2":
         type_print("So sweet it's as if someone placed a candy on your tongue.")
         player.add_score(12, "Sampling the yellow berries")
-        recover(player, "SAN", YELLOW_BERRY_SAN, "Eating the yellow berries")
+        recover(player, "HP", YELLOW_BERRY_HP, "Eating the yellow berries")
         player.queue_effect("hp", -YELLOW_BERRY_HP_LATER, "Diarrhea caused by the wild berries")
         type_print("  ...Something, it seems, is going to happen before long.")
     elif choice == "3":
@@ -391,14 +374,12 @@ def resolve_door_answer(player, correct):
 
 def sub_basement(player, choose=None):
     print("\n[Sub-scene · The Basement]")
-    type_print("The stone steps leading down are narrow and slippery, and there isn't a glimmer of light below.")
-
-    type_print("The corridor ends at the stairs. From below comes the slow scrape of stone. You descend.")
+    type_print("Stone scrapes below as you descend the slippery steps.")
 
     if player.has_torch:
-        type_print("The torch lights up the steps. At the far end is an iron door, with a wooden crate set against the wall beside it.")
+        type_print("Your torch reveals a chest beside an iron door.")
     else:
-        type_print("You grope your way down in the dark. Your fingers brush the wall and find some carvings.")
+        type_print("In the dark, you feel your way to a chest.")
         player.change_san(-BASEMENT_DARK_SAN, "Groping through pitch-black underground passages")
         if not player.is_alive():
             return
@@ -417,18 +398,28 @@ def sub_basement(player, choose=None):
 
 
 def explore_crate(player, choose=None):
-    choice = select("Coins rattle inside the crate. A wire runs beneath the lid. A clean bandage hangs outside.", [
+    print(r"""
+       .---------------.
+      /___|_________|___\
+      |===|==[ o ]==|===|
+      |   |    '    |   |
+      |___|_________|___|
+""")
+    choice = select(
+        "As you touch the chest, you hear coins shift inside.\n"
+        "A thin wire runs from the latch under the lid. A clean bandage hangs from the handle.\n"
+        "How will you approach the chest?", [
         ("1", "Throw the lid open and reach for the hoard"),
         ("2", "Ease the lid up a finger's width and probe the latch"),
         ("3", "Leave the latch alone and dress your wounds with the bandage"),
     ], choose)
     if choice == "1":
         if roll(55):
-            type_print("The wire snaps loose. Under a heap of coins lies a wrapped ration.")
+            type_print("The wire snaps loose. Under a heap of coins lies a parcel of food.")
             player.change_gold(CHEST_COINS, "Recovering the hoard")
             player.add_score(CHEST_SCORE, "Salvaging the crate")
-            player.has_ration = True
-            type_print("You tuck the ration into your coat for later.")
+            player.inventory.append("food")
+            type_print("You put the food in your bag.")
         else:
             type_print("The wire holds. The lid slams on your wrist and the hoard drops through a grate.")
             player.change_hp(-24, "Caught in the lid")

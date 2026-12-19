@@ -1,2 +1,3 @@
 name,score,hp,san,gold,completed_at
 justin,367,70,100,0,2026-12-12 23:36:08
+jay,355,23,56,53,2026-12-18 21:29:33

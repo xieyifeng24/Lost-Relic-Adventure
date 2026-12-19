@@ -61,17 +61,17 @@ RIDDLES_BY_CLUE = (
 PUZZLES = MATH + LITERATURE + BRAIN_TEASERS + RIDDLES_BY_CLUE
 
 SECRETS = (
-    ("coat", "What color coat do I wear to my birthday banquet?", ("Red", "Blue", "Gold", "Green"), 12, "hp",
+    ("coat", "What color does the lord of the castle wear to his birthday banquet?", ("Red", "Blue", "Gold", "Green"), 12, "hp",
      "I laid out three coats for his birthday banquet. He picked the red one, just like every year."),
-    ("pet", "Which animal did I choose as the castle's mascot?", ("Duck", "Owl", "Frog", "Cat"), 11, "hp",
+    ("pet", "Which animal did the lord of the castle choose as the castle's mascot?", ("Duck", "Owl", "Frog", "Cat"), 11, "hp",
      "I made a tiny crown for the castle's mascot. The duck wore it for ten seconds before diving into the pond."),
-    ("soup", "What do I stir my soup with instead of a spoon?", ("Key", "Fork", "Coin", "Feather"), 10, "hp",
+    ("soup", "What does the lord of the castle use instead of a spoon to stir his soup?", ("Key", "Fork", "Coin", "Feather"), 10, "hp",
      "I watched him stir his soup with a brass key. 'It unlocks the flavor,' he told me."),
-    ("dance", "What dance do I practice alone at midnight?", ("Waltz", "Tango", "Polka", "Jig"), 12, "hp",
+    ("dance", "Which dance does the lord of the castle practice at midnight?", ("Waltz", "Tango", "Polka", "Jig"), 12, "hp",
      "At midnight I saw him practicing the waltz in the ballroom. His partner was a broom."),
-    ("pillow", "What fruit do I tuck under my pillow for luck?", ("Pear", "Apple", "Plum", "Peach"), 11, "hp",
+    ("pillow", "What fruit does the lord of the castle keep under his pillow for good luck?", ("Pear", "Apple", "Plum", "Peach"), 11, "hp",
      "I once found a pear under his pillow. He made me put it back for good luck."),
-    ("nickname", "What name did I give the moon?", ("Mabel", "Hazel", "Clara", "Iris"), 10, "hp",
+    ("nickname", "What name did the lord of the castle give the moon?", ("Mabel", "Hazel", "Clara", "Iris"), 10, "hp",
      "He calls the moon Mabel. Every night he opens the tower window to wish her sweet dreams."),
 )
 

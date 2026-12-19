@@ -28,7 +28,6 @@ class Player:
         self.san_loss_rate = 1.0
         self.has_torch = False
         self.has_medal = False
-        self.has_ration = False
         self.reached_boss = False
         self.clues = {}
 

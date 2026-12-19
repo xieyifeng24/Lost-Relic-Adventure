@@ -1,12 +1,13 @@
 import random
 from player import Player
 from boss_question import RIDDLES
-from utils import type_print
+from utils import MEDAL_ART, type_print
 
 BOSS_HP = 200
 MIN_ROUNDS = 5
 HP_PENALTY = 7
 SAN_PENALTY = 14
+SCORE_PENALTY = 5
 SHOCK = 8
 
 BOSS_ART = r"""
@@ -69,39 +70,26 @@ def battle(player, open_bag, riddles=None, *, rng=None):
                         slot = -rng.randint(1, min(MIN_ROUNDS, len(deck)))
                         deck[i], deck[slot] = deck[slot], deck[i]
                         break
-        key, question, choices, value, target = deck.pop()
+        _, question, choices, value, target = deck.pop()
         options = list(choices)
         rng.shuffle(options)
         while True:
             print(f"\nRound {turn}")
-            if player.has_clue(key):
-                print(f"Clue: {player.get_clue(key)}")
             print(question)
             for letter, option in zip("ABCD", options):
                 print(f"  {letter}. {option}")
-            if player.has_ration:
-                print("Use /ration to eat the food from the crate.")
-            reply = input("Choose A-D or 1-4, /bag for inventory, /skip to skip this question: ").strip().casefold()
-            if reply == "/ration" and player.has_ration:
-                if player.HP == player.MAX_HP:
-                    print("HP is full.")
-                else:
-                    player.change_hp(15, "Eating the ration", apply_defense=False)
-                    player.has_ration = False
-                show_battle_status(player, remaining)
-                continue
+            reply = input("Choose A-D or 1-4, or /bag for inventory: ").strip().casefold()
             if reply == "/bag":
                 open_bag(player)
                 show_battle_status(player, remaining)
                 if not player.is_alive():
                     break
                 continue
-            if reply != "/skip":
-                if len(reply) != 1 or reply not in "abcd1234":
-                    print("Please choose A-D or 1-4.")
-                    continue
-                index = "abcd".index(reply) if reply in "abcd" else int(reply) - 1
-            if reply != "/skip" and options[index] == choices[0]:
+            if len(reply) != 1 or reply not in "abcd1234":
+                print("Please choose A-D or 1-4.")
+                continue
+            index = "abcd".index(reply) if reply in "abcd" else int(reply) - 1
+            if options[index] == choices[0]:
                 damage = value + player.effective_attack()
                 floor = 1 if turn < MIN_ROUNDS else 0
                 after = max(floor, remaining - damage)
@@ -111,19 +99,27 @@ def battle(player, open_bag, riddles=None, *, rng=None):
                 remaining = after
                 player.add_score(10, "Answering the lord of the castle")
             else:
-                penalty = HP_PENALTY if target == "hp" else SAN_PENALTY
+                loss = min(SCORE_PENALTY, player.score)
+                if loss:
+                    player.add_score(-loss, "Wrong answer")
+                else:
+                    print("  Wrong answer. Your score is already zero.")
                 blocked = target == "hp" and player.invisible
-                if reply != "/skip" and player.has_medal and not blocked:
+                if player.has_medal and not blocked:
                     player.has_medal = False
-                    penalty = 0
-                    print('\n"You knelt before me in the thorns. I remember."')
-                    print("The medal crumbles to dust. The statue holds back its blow.")
-                if target == "hp":
-                    player.change_hp(-(value + penalty))
+                    type_print("\nThe lord of the castle raises his hand, then stops at the sight of your medal.")
+                    print(MEDAL_ART)
+                    type_print('Castle Lord: "I remember you, traveler. You knelt among the thorns and prayed to me."')
+                    type_print('"Even as the thorns drew blood, you stayed. That was why I placed this medal in your hand."')
+                    type_print('"Your answer was wrong, but I will honor that prayer. This once, I will spare you."')
+                    type_print("The medal crumbles to dust.")
+                    print("  [Medal -1] No HP or SAN lost this round.")
+                elif target == "hp":
+                    player.change_hp(-(value + HP_PENALTY))
                     player.change_san(-SHOCK, "Shock")
                 else:
                     before = player.San
-                    player.change_san(-(value + penalty))
+                    player.change_san(-(value + SAN_PENALTY))
                     print(f"The lord of the castle strikes back. You lose {before - player.San} SAN.")
             show_battle_status(player, remaining)
             break
